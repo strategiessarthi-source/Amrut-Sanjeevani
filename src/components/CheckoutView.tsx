@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { useCart } from '../context/CartContext';
+import { ProductImage } from './ProductImage';
 import { 
   ShieldCheck, 
   Truck, 
@@ -459,10 +460,13 @@ export const CheckoutView: React.FC = () => {
                 <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
                   {cart.map((item) => (
                     <div key={item.product.id} className="flex items-center space-x-3 text-xs">
-                      <img
+                      <ProductImage
                         src={item.product.image}
                         alt={item.product.name}
+                        compact
                         className="w-12 h-12 rounded-lg object-cover border border-white/10 shrink-0"
+                        containerClassName="w-12 h-12 rounded-lg shrink-0"
+                        placeholderLabel={item.product.placeholderLabel}
                       />
                       <div className="flex-1 min-w-0">
                         <h4 className="font-bold text-white truncate">{item.product.name}</h4>

@@ -1,4 +1,29 @@
-import { Product } from '../types';
+import { Product, ProductVariant } from '../types';
+import organicHoneyImg from '../assets/images/organic honey.png';
+
+const ORGANIC_HONEY_IMAGE = organicHoneyImg;
+
+export function buildVariantProduct(product: Product, variant: ProductVariant): Product {
+  const baseId = product.baseId || product.id;
+  const baseName = product.baseName || product.name;
+  const displayName =
+    baseId === 'organic-honey'
+      ? `${baseName} - ${variant.label}`
+      : `${baseName} (${variant.label})`;
+
+  return {
+    ...product,
+    id: `${baseId}-${variant.id}`,
+    baseId,
+    baseName,
+    name: displayName,
+    netQuantity: variant.netQuantity,
+    servings: variant.servings,
+    price: variant.price,
+    originalPrice: variant.originalPrice,
+    selectedVariantId: variant.id,
+  };
+}
 
 export const PRODUCTS: Product[] = [
   {
@@ -135,5 +160,83 @@ export const PRODUCTS: Product[] = [
     ],
     usageDirections: 'Serve 10-15ml in lukewarm water for adults once daily before breakfast.',
     storageInfo: 'Store unsealed bottle in refrigerator. Keep unopened bottles in a dry pantry.'
+  },
+  {
+    id: 'organic-honey',
+    baseId: 'organic-honey',
+    baseName: 'Organic Honey',
+    name: 'Organic Honey',
+    tagline: '100% Pure • Raw • Unfiltered',
+    category: 'Wellness / Natural Sweeteners',
+    description: 'Harvested ethically from pristine forests, Amrut Sanjeevani Organic Honey is raw, unheated, and unfiltered to retain all its natural enzymes, antioxidants, and rich floral aroma. Perfect for daily immunity, warm lemon-ginger drinks, and everyday balance.',
+    detailedDescription: 'Harvested ethically from pristine forests, Amrut Sanjeevani Organic Honey is raw, unheated, and unfiltered to retain all its natural enzymes, antioxidants, and rich floral aroma. Perfect for daily immunity, warm lemon-ginger drinks, and everyday balance.',
+    netQuantity: '200g',
+    servings: 'Approx. 20 Servings',
+    price: 380,
+    originalPrice: 380,
+    rating: 4.9,
+    reviewCount: 184,
+    inStock: true,
+    stockCount: 120,
+    badge: 'Raw & Unfiltered',
+    isPopular: true,
+    placeholderLabel: 'src/assets/images/organic honey.png',
+    variants: [
+      {
+        id: '50g',
+        label: '50g',
+        sublabel: 'Trial Pack',
+        netQuantity: '50g',
+        servings: 'Approx. 5 Servings',
+        price: 120,
+        originalPrice: 120,
+        badge: 'Trial Pack'
+      },
+      {
+        id: '100g',
+        label: '100g',
+        sublabel: 'Everyday Jar',
+        netQuantity: '100g',
+        servings: 'Approx. 10 Servings',
+        price: 210,
+        originalPrice: 210
+      },
+      {
+        id: '200g',
+        label: '200g',
+        sublabel: 'Popular Size',
+        netQuantity: '200g',
+        servings: 'Approx. 20 Servings',
+        price: 380,
+        originalPrice: 380
+      },
+      {
+        id: '500g',
+        label: '500g',
+        sublabel: 'Family Jar',
+        netQuantity: '500g',
+        servings: 'Approx. 50 Servings',
+        price: 850,
+        originalPrice: 850,
+        badge: 'Best Value'
+      }
+    ],
+    image: ORGANIC_HONEY_IMAGE,
+    gallery: ORGANIC_HONEY_IMAGE ? [ORGANIC_HONEY_IMAGE] : [],
+    keyHighlights: [
+      'Zero Added Sugar',
+      'Lab-Tested Purity',
+      'Rich in Natural Enzymes',
+      'Ethically Sourced'
+    ],
+    composition: [
+      {
+        name: 'Raw Forest Honey (Unheated & Unfiltered)',
+        percentage: '100%',
+        role: 'Retains natural enzymes, pollen, antioxidants & rich floral aroma'
+      }
+    ],
+    usageDirections: 'Enjoy 1 teaspoon directly each morning, stir into lukewarm lemon-ginger water or Amrut Sanjeevani elixir, or drizzle over breakfast. Do not add to boiling liquids to preserve natural enzymes.',
+    storageInfo: 'Store tightly sealed at room temperature in a cool, dry place away from direct sunlight. Natural crystallization may occur over time and is a sign of pure, raw honey.'
   }
 ];

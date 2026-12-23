@@ -6,6 +6,7 @@ import { INGREDIENTS } from '../data/ingredients';
 import { FAQS } from '../data/testimonials';
 import { OrderStatus } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { ProductImage } from './ProductImage';
 import { X, ShieldCheck, DollarSign, Package, User, Phone, MapPin, Search, PhoneCall, Mail, MessageCircle } from 'lucide-react';
 
 export const AdminOrdersModal: React.FC = () => {
@@ -285,7 +286,16 @@ export const SearchModal: React.FC = () => {
 
   const q = query.toLowerCase().trim();
 
-  const matchedProducts = q ? PRODUCTS.filter((p) => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)) : [];
+  const matchedProducts = q
+    ? PRODUCTS.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.tagline.toLowerCase().includes(q) ||
+          (p.category && p.category.toLowerCase().includes(q)) ||
+          p.keyHighlights.some((h) => h.toLowerCase().includes(q))
+      )
+    : [];
   const matchedIngredients = q ? INGREDIENTS.filter((i) => i.name.toLowerCase().includes(q) || i.shortDesc.toLowerCase().includes(q)) : [];
   const matchedFaqs = q ? FAQS.filter((f) => f.question.toLowerCase().includes(q) || f.answer.toLowerCase().includes(q)) : [];
 
@@ -328,7 +338,7 @@ export const SearchModal: React.FC = () => {
             <div className="space-y-2">
               <span className="text-white/50 block">Popular Searches:</span>
               <div className="flex flex-wrap gap-2">
-                {['Duo Pack', 'Lemon Extract', 'Garlic Benefits', 'Morning Routine', 'Family Pack', 'Shipping Policy'].map((s) => (
+                {['Organic Honey', 'Duo Pack', 'Lemon Extract', 'Garlic Benefits', 'Morning Routine', 'Family Pack'].map((s) => (
                   <button
                     key={s}
                     onClick={() => setQuery(s)}
@@ -355,10 +365,21 @@ export const SearchModal: React.FC = () => {
                       className="p-3 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-between cursor-pointer"
                     >
                       <div className="flex items-center space-x-3">
-                        <img src={p.image} alt={p.name} className="w-10 h-10 rounded object-cover" />
+                        <ProductImage
+                          src={p.image}
+                          alt={p.name}
+                          compact
+                          className="w-10 h-10 rounded-lg object-cover shrink-0"
+                          containerClassName="w-10 h-10 rounded-lg shrink-0"
+                          placeholderLabel={p.placeholderLabel}
+                        />
                         <div>
                           <span className="font-bold text-white block">{p.name}</span>
-                          <span className="text-white/60">{p.netQuantity}</span>
+                          <span className="text-white/60">
+                            {p.variants
+                              ? p.variants.map((v) => v.label).join(' / ')
+                              : p.netQuantity}
+                          </span>
                         </div>
                       </div>
                       <span className="font-bold text-[#E8D85B]">₹{p.price}</span>

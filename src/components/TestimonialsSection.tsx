@@ -1,8 +1,9 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { TESTIMONIALS } from '../data/testimonials';
-import { PRODUCTS } from '../data/products';
-import { Star, CheckCircle, Quote, PhoneCall } from 'lucide-react';
+import { PRODUCTS, buildVariantProduct } from '../data/products';
+import { ProductImage } from './ProductImage';
+import { Star, CheckCircle, Quote, PhoneCall, Minus, Plus } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 
 export const TestimonialsSection: React.FC = () => {
@@ -97,14 +98,23 @@ export const TestimonialsSection: React.FC = () => {
 };
 
 export const ProductShowcaseSection: React.FC = () => {
-  const { addToCart, buyNow, setSelectedProductModal, setActiveView, setIsBookingOpen } = useCart();
+  const { addToCart, buyNow, setIsBookingOpen } = useCart();
   const [selectedPackIndex, setSelectedPackIndex] = React.useState(0);
-  const [selectedVariantId, setSelectedVariantId] = React.useState<string>('500g');
+  const [selectedVariants, setSelectedVariants] = React.useState<Record<string, string>>({
+    'as-single-500': '500g',
+    'organic-honey': '200g',
+  });
+  const [quantities, setQuantities] = React.useState<Record<string, number>>({});
   const products = PRODUCTS;
   const currentProduct = products[selectedPackIndex];
+  const currentQty = quantities[currentProduct.id] || 1;
+
+  const selectedVariantId =
+    selectedVariants[currentProduct.id] ||
+    (currentProduct.variants ? currentProduct.variants[0].id : '');
 
   const activeVariant = currentProduct.variants
-    ? currentProduct.variants.find((v: any) => v.id === selectedVariantId) || currentProduct.variants[0]
+    ? currentProduct.variants.find((v) => v.id === selectedVariantId) || currentProduct.variants[0]
     : null;
 
   const displayPrice = activeVariant ? activeVariant.price : currentProduct.price;
@@ -113,16 +123,15 @@ export const ProductShowcaseSection: React.FC = () => {
   const displayServings = activeVariant ? activeVariant.servings : currentProduct.servings;
   const savings = displayOriginalPrice - displayPrice;
 
-  const variantConfiguredProduct: any = activeVariant ? {
-    ...currentProduct,
-    id: `${currentProduct.id}-${activeVariant.id}`,
-    name: `${currentProduct.name} (${activeVariant.label})`,
-    netQuantity: activeVariant.netQuantity,
-    servings: activeVariant.servings,
-    price: activeVariant.price,
-    originalPrice: activeVariant.originalPrice,
-    selectedVariantId: activeVariant.id,
-  } : currentProduct;
+  const variantConfiguredProduct = activeVariant
+    ? buildVariantProduct(currentProduct, activeVariant)
+    : currentProduct;
+
+  const getTabLabel = (p: (typeof products)[number]) => {
+    if (p.id === 'as-single-500') return 'Original Blend (500g / 1 Kg)';
+    if (p.id === 'organic-honey') return 'Organic Honey (50g–500g)';
+    return p.netQuantity;
+  };
 
   return (
     <section className="py-20 md:py-32 bg-gradient-to-b from-[#0D1711] via-[#163020] to-[#0D1711] text-[#F7F3E8] relative overflow-hidden border-t border-white/5">
@@ -146,7 +155,7 @@ export const ProductShowcaseSection: React.FC = () => {
 
         {/* Pack Selector Tabs */}
         <div className="flex items-center justify-center space-x-2 sm:space-x-4 mb-10 flex-wrap gap-y-2">
-          {products.map((p: any, i: number) => (
+          {products.map((p, i: number) => (
             <button
               key={p.id}
               onClick={() => setSelectedPackIndex(i)}
@@ -156,7 +165,7 @@ export const ProductShowcaseSection: React.FC = () => {
                   : 'glass-panel text-white/80 hover:text-white'
               }`}
             >
-              {p.variants ? 'Original Blend (500g / 1 Kg)' : p.netQuantity} {p.badge ? `• ${p.badge}` : ''}
+              {getTabLabel(p)} {p.badge ? `• ${p.badge}` : ''}
             </button>
           ))}
         </div>
@@ -167,31 +176,42 @@ export const ProductShowcaseSection: React.FC = () => {
           {/* Left: Product Image & Orbiting Particles */}
           <div className="lg:col-span-6 flex flex-col items-center justify-center relative">
             <div className="relative w-64 sm:w-80 aspect-square flex items-center justify-center">
-              <div className="absolute inset-0 bg-[#E8D85B]/10 rounded-full blur-2xl" />
-              <img
+              <div className="absolute inset-0 bg-[#E8D85B]/10 rounded-full blur-2xl pointer-events-none" />
+              <ProductImage
                 src={currentProduct.image}
                 alt={currentProduct.name}
                 className="w-full h-full object-contain filter drop-shadow-[0_20px_35px_rgba(0,0,0,0.9)] hover:scale-105 transition-transform duration-500 rounded-2xl"
+                containerClassName="w-full h-full rounded-2xl"
+                placeholderLabel={currentProduct.placeholderLabel}
               />
             </div>
             <p className="text-xs text-[#E8D85B] font-medium mt-4">
-              ✓ 100% Recyclable Amber Glass Packaging
+              {currentProduct.id === 'organic-honey'
+                ? '✓ Raw • Unheated • Unfiltered Forest Honey'
+                : '✓ 100% Recyclable Amber Glass Packaging'}
             </p>
           </div>
 
           {/* Right: Product Details & Purchase Actions */}
           <div className="lg:col-span-6 space-y-6">
             <div>
-              {currentProduct.badge && (
-                <span className="text-[10px] font-bold uppercase tracking-widest bg-[#E8D85B] text-[#0D1711] px-3 py-1 rounded-full mb-3 inline-block">
-                  {currentProduct.badge}
-                </span>
-              )}
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                {currentProduct.badge && (
+                  <span className="text-[10px] font-bold uppercase tracking-widest bg-[#E8D85B] text-[#0D1711] px-3 py-1 rounded-full inline-block">
+                    {currentProduct.badge}
+                  </span>
+                )}
+                {currentProduct.category && (
+                  <span className="text-[10px] font-semibold text-[#F7F3E8]/80 bg-[#163020] border border-white/15 px-3 py-1 rounded-full inline-block">
+                    {currentProduct.category}
+                  </span>
+                )}
+              </div>
               <h3 className="text-2xl sm:text-4xl font-bold text-[#F7F3E8] font-serif-luxury">
                 {currentProduct.name}
               </h3>
               <p className="text-xs sm:text-sm text-[#E8D85B] font-medium mt-1">
-                Net Quantity: <strong>{displayNetQuantity}</strong> • {displayServings}
+                {currentProduct.tagline} • Net Quantity: <strong>{displayNetQuantity}</strong> ({displayServings})
               </p>
             </div>
 
@@ -199,40 +219,51 @@ export const ProductShowcaseSection: React.FC = () => {
               {currentProduct.detailedDescription}
             </p>
 
-            {/* Size / Weight Variant Option (500g and 1 Kg) */}
+            {/* Size / Weight Variant Selector (Pill Style) */}
             {currentProduct.variants && currentProduct.variants.length > 0 && (
-              <div className="p-3.5 rounded-2xl bg-[#163020]/70 border border-white/10 space-y-2">
+              <div className="p-3.5 rounded-2xl bg-[#163020]/70 border border-white/10 space-y-2.5">
                 <div className="flex items-center justify-between text-xs font-bold text-white/80 uppercase tracking-wider">
                   <span>Choose Weight / Size:</span>
                   {activeVariant?.badge && (
-                    <span className="text-[10px] text-[#E8D85B] font-semibold">
+                    <span className="text-[10px] text-[#0D1711] bg-[#E8D85B] font-bold px-2.5 py-0.5 rounded-full normal-case tracking-normal">
                       {activeVariant.badge}
                     </span>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {currentProduct.variants.map((v: any) => {
+                <div className="flex flex-wrap gap-2">
+                  {currentProduct.variants.map((v) => {
                     const isSelected = activeVariant?.id === v.id;
                     return (
                       <button
                         key={v.id}
                         type="button"
-                        onClick={() => setSelectedVariantId(v.id)}
-                        className={`py-2.5 px-3 rounded-xl text-left transition-all cursor-pointer border ${
+                        onClick={() =>
+                          setSelectedVariants((prev) => ({
+                            ...prev,
+                            [currentProduct.id]: v.id,
+                          }))
+                        }
+                        className={`py-2 px-4 rounded-full text-xs font-bold transition-all cursor-pointer border flex items-center space-x-1.5 ${
                           isSelected
-                            ? 'bg-[#E8D85B] text-[#0D1711] border-[#E8D85B] shadow-md shadow-[#E8D85B]/20 scale-[1.02]'
+                            ? 'bg-[#E8D85B] text-[#0D1711] border-[#E8D85B] shadow-md shadow-[#E8D85B]/20 scale-[1.03]'
                             : 'bg-white/5 text-[#F7F3E8] border-white/15 hover:border-[#E8D85B]/50 hover:bg-white/10'
                         }`}
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="font-extrabold text-xs">{v.label}</span>
-                          <span className={`text-xs font-mono font-bold ${isSelected ? 'text-[#0D1711]' : 'text-[#E8D85B]'}`}>
-                            ₹{v.price}
-                          </span>
-                        </div>
-                        <span className={`text-[10px] block mt-0.5 ${isSelected ? 'text-[#0D1711]/80' : 'text-white/60'}`}>
-                          {v.sublabel} ({v.servings.split('(')[0].trim()})
+                        <span>{v.label}</span>
+                        <span className={`text-xs font-mono font-bold ${isSelected ? 'text-[#0D1711]/85' : 'text-[#E8D85B]'}`}>
+                          ₹{v.price}
                         </span>
+                        {v.badge && (
+                          <span
+                            className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none ${
+                              isSelected
+                                ? 'bg-[#0D1711]/15 text-[#0D1711]'
+                                : 'bg-[#E8D85B]/15 text-[#E8D85B]'
+                            }`}
+                          >
+                            {v.badge.includes('•') ? v.badge.split('•')[0].trim() : v.badge}
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -255,27 +286,74 @@ export const ProductShowcaseSection: React.FC = () => {
               <span className="text-3xl sm:text-4xl font-black text-[#E8D85B]">
                 ₹{displayPrice}
               </span>
-              <span className="text-base sm:text-lg text-white/50 line-through">
-                ₹{displayOriginalPrice}
-              </span>
-              <span className="text-xs font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
-                Save ₹{savings}
-              </span>
+              {savings > 0 ? (
+                <>
+                  <span className="text-base sm:text-lg text-white/50 line-through">
+                    ₹{displayOriginalPrice}
+                  </span>
+                  <span className="text-xs font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
+                    Save ₹{savings}
+                  </span>
+                </>
+              ) : (
+                activeVariant && (
+                  <span className="text-xs text-white/60">
+                    {activeVariant.label} • {activeVariant.sublabel}
+                  </span>
+                )
+              )}
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            {/* Action Buttons with inline Quantity Selector next to Add to Cart */}
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center bg-[#0D1711] border border-white/20 rounded-full p-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setQuantities((prev) => ({
+                        ...prev,
+                        [currentProduct.id]: Math.max(1, (prev[currentProduct.id] || 1) - 1),
+                      }))
+                    }
+                    aria-label="Decrease quantity"
+                    className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer transition-colors"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="text-sm font-bold text-[#E8D85B] w-8 text-center">
+                    {currentQty}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setQuantities((prev) => ({
+                        ...prev,
+                        [currentProduct.id]: (prev[currentProduct.id] || 1) + 1,
+                      }))
+                    }
+                    aria-label="Increase quantity"
+                    className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => addToCart(variantConfiguredProduct, currentQty)}
+                  className="flex-1 py-3.5 px-6 rounded-full glass-panel border border-[#E8D85B]/40 hover:bg-[#E8D85B]/15 text-[#F7F3E8] font-bold text-sm transition-colors text-center cursor-pointer"
+                >
+                  Add to Cart{activeVariant ? ` • ${activeVariant.label}` : ''}
+                </button>
+              </div>
+
               <button
-                onClick={() => buyNow(variantConfiguredProduct)}
-                className="flex-1 py-3.5 px-6 rounded-full bg-gradient-to-r from-[#E8D85B] via-[#D7A84B] to-[#E8D85B] text-[#0D1711] font-bold text-sm hover:scale-105 transition-transform shadow-lg shadow-[#E8D85B]/20 text-center cursor-pointer"
+                type="button"
+                onClick={() => buyNow(variantConfiguredProduct, currentQty)}
+                className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#E8D85B] via-[#D7A84B] to-[#E8D85B] text-[#0D1711] font-bold text-sm hover:scale-[1.02] transition-transform shadow-lg shadow-[#E8D85B]/20 text-center cursor-pointer"
               >
-                Buy Now (Instant Checkout)
-              </button>
-              <button
-                onClick={() => addToCart(variantConfiguredProduct)}
-                className="py-3.5 px-6 rounded-full glass-panel border border-white/20 hover:border-[#E8D85B]/50 text-[#F7F3E8] font-semibold text-sm transition-colors text-center cursor-pointer"
-              >
-                Add to Cart
+                Buy Now (Instant Checkout) • ₹{displayPrice * currentQty}
               </button>
             </div>
 

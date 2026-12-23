@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useCart } from '../context/CartContext';
-import { PRODUCTS } from '../data/products';
+import { PRODUCTS, buildVariantProduct } from '../data/products';
+import { ProductImage } from './ProductImage';
 import { 
   X, 
   Trash2, 
@@ -151,10 +152,13 @@ export const CartDrawer: React.FC = () => {
                   className="glass-panel p-4 rounded-2xl border border-white/10 flex space-x-4 items-center"
                 >
                   {/* Thumbnail */}
-                  <img
+                  <ProductImage
                     src={item.product.image}
                     alt={item.product.name}
+                    compact
                     className="w-16 h-16 object-cover rounded-xl border border-white/10 shrink-0"
+                    containerClassName="w-16 h-16 rounded-xl shrink-0"
+                    placeholderLabel={item.product.placeholderLabel}
                   />
 
                   {/* Info */}
@@ -305,14 +309,16 @@ export const CartDrawer: React.FC = () => {
 
 export const ShopView: React.FC = () => {
   const { addToCart, buyNow, setSelectedProductModal } = useCart();
-  const [filter, setFilter] = useState<'all' | 'single' | 'bundle'>('all');
+  const [filter, setFilter] = useState<'all' | 'single' | 'honey' | 'bundle'>('all');
   const [quantities, setQuantities] = useState<Record<string, number>>({
     'as-single-500': 1,
     'as-duo-pack': 1,
-    'as-family-trio': 1
+    'as-family-trio': 1,
+    'organic-honey': 1
   });
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({
-    'as-single-500': '500g'
+    'as-single-500': '500g',
+    'organic-honey': '200g'
   });
 
   const handleQtyChange = (id: string, delta: number) => {
@@ -329,9 +335,10 @@ export const ShopView: React.FC = () => {
     }));
   };
 
-  const filteredProducts = PRODUCTS.filter((p: any) => {
+  const filteredProducts = PRODUCTS.filter((p) => {
     if (filter === 'single') return p.id === 'as-single-500';
-    if (filter === 'bundle') return p.id !== 'as-single-500';
+    if (filter === 'honey') return p.id === 'organic-honey';
+    if (filter === 'bundle') return p.id === 'as-duo-pack' || p.id === 'as-family-trio';
     return true;
   });
 
@@ -352,7 +359,7 @@ export const ShopView: React.FC = () => {
           </p>
 
           {/* Filter Tabs */}
-          <div className="flex items-center justify-center space-x-3 mt-8">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-8">
             <button
               onClick={() => setFilter('all')}
               className={`px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
@@ -371,7 +378,17 @@ export const ShopView: React.FC = () => {
                   : 'glass-panel text-white/80 hover:text-white'
               }`}
             >
-              Single Bottle (500g / 1 Kg)
+              Original Blend
+            </button>
+            <button
+              onClick={() => setFilter('honey')}
+              className={`px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                filter === 'honey'
+                  ? 'bg-[#E8D85B] text-[#0D1711] shadow-lg shadow-[#E8D85B]/20'
+                  : 'glass-panel text-white/80 hover:text-white'
+              }`}
+            >
+              Organic Honey
             </button>
             <button
               onClick={() => setFilter('bundle')}
@@ -387,11 +404,11 @@ export const ShopView: React.FC = () => {
         </div>
 
         {/* Product Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {filteredProducts.map((prod: any) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {filteredProducts.map((prod) => {
             const currentQty = quantities[prod.id] || 1;
             const currentVariantId = selectedVariants[prod.id] || (prod.variants ? prod.variants[0].id : null);
-            const activeVariant = prod.variants ? prod.variants.find((v: any) => v.id === currentVariantId) || prod.variants[0] : null;
+            const activeVariant = prod.variants ? prod.variants.find((v) => v.id === currentVariantId) || prod.variants[0] : null;
 
             const displayPrice = activeVariant ? activeVariant.price : prod.price;
             const displayOriginalPrice = activeVariant ? activeVariant.originalPrice : prod.originalPrice;
@@ -400,16 +417,7 @@ export const ShopView: React.FC = () => {
             const savingsAmount = displayOriginalPrice - displayPrice;
 
             // Product entity configured with active variant for cart / modals
-            const variantConfiguredProduct: any = activeVariant ? {
-              ...prod,
-              id: `${prod.id}-${activeVariant.id}`,
-              name: `${prod.name} (${activeVariant.label})`,
-              netQuantity: activeVariant.netQuantity,
-              servings: activeVariant.servings,
-              price: activeVariant.price,
-              originalPrice: activeVariant.originalPrice,
-              selectedVariantId: activeVariant.id,
-            } : prod;
+            const variantConfiguredProduct = activeVariant ? buildVariantProduct(prod, activeVariant) : prod;
 
             return (
               <div
@@ -417,7 +425,7 @@ export const ShopView: React.FC = () => {
                 className="glass-panel rounded-3xl border border-white/10 hover:border-[#E8D85B]/40 p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 shadow-xl group hover:shadow-2xl hover:shadow-[#E8D85B]/10 relative"
               >
                 {prod.badge && (
-                  <span className="absolute top-6 right-6 bg-gradient-to-r from-[#E8D85B] to-[#D7A84B] text-[#0D1711] text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow-md">
+                  <span className="absolute top-6 right-6 z-10 bg-gradient-to-r from-[#E8D85B] to-[#D7A84B] text-[#0D1711] text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider shadow-md">
                     {prod.badge}
                   </span>
                 )}
@@ -426,23 +434,31 @@ export const ShopView: React.FC = () => {
                   {/* Image Container */}
                   <div
                     onClick={() => setSelectedProductModal(variantConfiguredProduct)}
-                    className="relative w-full aspect-square rounded-2xl overflow-hidden mb-6 bg-[#0D1711] p-1 flex items-center justify-center cursor-pointer group-hover:shadow-2xl group-hover:shadow-[#E8D85B]/15 transition-all duration-300 border border-white/5 group-hover:border-[#E8D85B]/30"
+                    className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden mb-6 bg-[#0D1711] p-1 flex items-center justify-center cursor-pointer group-hover:shadow-2xl group-hover:shadow-[#E8D85B]/15 transition-all duration-300 border border-white/5 group-hover:border-[#E8D85B]/30"
                   >
-                    <img
+                    <ProductImage
                       src={prod.image}
                       alt={prod.name}
                       className="w-full h-full object-cover filter drop-shadow-2xl group-hover:scale-105 transition-transform duration-700 rounded-xl"
-                      referrerPolicy="no-referrer"
+                      containerClassName="w-full h-full rounded-xl"
+                      placeholderLabel={prod.placeholderLabel}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl" />
-                    <div className="absolute bottom-3 text-[10px] uppercase font-bold text-[#E8D85B] bg-[#0D1711]/90 px-3 py-1 rounded-full border border-[#E8D85B]/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-lg">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl pointer-events-none" />
+                    <div className="absolute bottom-3 text-[10px] uppercase font-bold text-[#E8D85B] bg-[#0D1711]/90 px-3 py-1 rounded-full border border-[#E8D85B]/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-lg pointer-events-none">
                       Explore Product
                     </div>
                   </div>
 
-                  <span className="text-xs text-[#E8D85B] font-semibold uppercase tracking-wider block mb-1">
-                    {prod.tagline}
-                  </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <span className="text-xs text-[#E8D85B] font-semibold uppercase tracking-wider">
+                      {prod.tagline}
+                    </span>
+                    {prod.category && (
+                      <span className="text-[10px] text-[#F7F3E8]/70 bg-[#163020] border border-white/10 px-2.5 py-0.5 rounded-full">
+                        {prod.category}
+                      </span>
+                    )}
+                  </div>
                   <h3
                     onClick={() => setSelectedProductModal(variantConfiguredProduct)}
                     className="text-xl sm:text-2xl font-bold text-[#F7F3E8] font-serif-luxury cursor-pointer hover:text-[#E8D85B] transition-colors"
@@ -453,23 +469,38 @@ export const ShopView: React.FC = () => {
                     Net Quantity: <strong className="text-[#E8D85B]">{displayNetQuantity}</strong> • {displayServings}
                   </p>
 
-                  <p className="text-xs text-white/80 mt-3 line-clamp-2 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-white/80 mt-3 leading-relaxed">
                     {prod.description}
                   </p>
 
-                  {/* Weight / Size Variant Selector if variants exist */}
+                  {/* Key Highlights */}
+                  {prod.keyHighlights && prod.keyHighlights.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {prod.keyHighlights.slice(0, 4).map((highlight, idx) => (
+                        <span
+                          key={idx}
+                          className="text-[10px] font-medium text-[#F7F3E8]/85 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full"
+                        >
+                          <span className="text-[#E8D85B] mr-1">✓</span>
+                          {highlight}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Weight / Size Variant Selector (Interactive Pill Buttons) */}
                   {prod.variants && prod.variants.length > 0 && (
-                    <div className="mt-5 p-3 rounded-2xl bg-[#163020]/70 border border-white/10 space-y-2">
+                    <div className="mt-5 p-3.5 rounded-2xl bg-[#163020]/70 border border-white/10 space-y-2.5">
                       <div className="flex items-center justify-between text-[11px] font-bold text-white/80 uppercase tracking-wider">
-                        <span>Select Size / Weight:</span>
+                        <span>Select Weight / Size:</span>
                         {activeVariant?.badge && (
-                          <span className="text-[10px] text-[#E8D85B] font-semibold">
+                          <span className="text-[10px] text-[#0D1711] bg-[#E8D85B] font-bold px-2.5 py-0.5 rounded-full normal-case tracking-normal">
                             {activeVariant.badge}
                           </span>
                         )}
                       </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        {prod.variants.map((v: any) => {
+                      <div className="flex flex-wrap gap-2">
+                        {prod.variants.map((v) => {
                           const isSelected = activeVariant?.id === v.id;
                           return (
                             <button
@@ -479,21 +510,27 @@ export const ShopView: React.FC = () => {
                                 e.stopPropagation();
                                 handleVariantSelect(prod.id, v.id);
                               }}
-                              className={`py-2 px-2.5 rounded-xl text-left transition-all cursor-pointer border ${
+                              className={`relative py-2 px-4 rounded-full text-xs font-bold transition-all cursor-pointer border flex items-center space-x-1.5 ${
                                 isSelected
-                                  ? 'bg-[#E8D85B] text-[#0D1711] border-[#E8D85B] shadow-md shadow-[#E8D85B]/20 scale-[1.02]'
+                                  ? 'bg-[#E8D85B] text-[#0D1711] border-[#E8D85B] shadow-md shadow-[#E8D85B]/25 scale-[1.03]'
                                   : 'bg-white/5 text-[#F7F3E8] border-white/15 hover:border-[#E8D85B]/50 hover:bg-white/10'
                               }`}
                             >
-                              <div className="flex items-center justify-between">
-                                <span className="font-extrabold text-xs">{v.label}</span>
-                                <span className={`text-[11px] font-mono font-bold ${isSelected ? 'text-[#0D1711]' : 'text-[#E8D85B]'}`}>
-                                  ₹{v.price}
-                                </span>
-                              </div>
-                              <span className={`text-[10px] block mt-0.5 ${isSelected ? 'text-[#0D1711]/80' : 'text-white/60'}`}>
-                                {v.sublabel}
+                              <span>{v.label}</span>
+                              <span className={`font-mono text-[11px] ${isSelected ? 'text-[#0D1711]/85' : 'text-[#E8D85B]'}`}>
+                                ₹{v.price}
                               </span>
+                              {v.badge && (
+                                <span
+                                  className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none ${
+                                    isSelected
+                                      ? 'bg-[#0D1711]/15 text-[#0D1711]'
+                                      : 'bg-[#E8D85B]/15 text-[#E8D85B]'
+                                  }`}
+                                >
+                                  {v.badge.includes('•') ? v.badge.split('•')[0].trim() : v.badge}
+                                </span>
+                              )}
                             </button>
                           );
                         })}
@@ -506,57 +543,70 @@ export const ShopView: React.FC = () => {
                     <span className="text-2xl sm:text-3xl font-extrabold text-[#E8D85B]">
                       ₹{displayPrice}
                     </span>
-                    <span className="text-sm text-white/50 line-through">
-                      ₹{displayOriginalPrice}
-                    </span>
-                    <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full ml-auto">
-                      Save ₹{savingsAmount}
-                    </span>
+                    {savingsAmount > 0 && (
+                      <>
+                        <span className="text-sm text-white/50 line-through">
+                          ₹{displayOriginalPrice}
+                        </span>
+                        <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full ml-auto">
+                          Save ₹{savingsAmount}
+                        </span>
+                      </>
+                    )}
+                    {savingsAmount <= 0 && activeVariant && (
+                      <span className="text-xs text-white/60">
+                        for {activeVariant.label} ({activeVariant.sublabel})
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 {/* Quantity & CTA Actions */}
                 <div className="mt-6 pt-4 border-t border-white/10 space-y-3">
-                  
-                  {/* Quantity Selector */}
-                  <div className="flex items-center justify-between bg-[#0D1711] border border-white/15 rounded-xl p-1.5">
-                    <span className="text-xs text-white/70 pl-2">Select Quantity:</span>
-                    <div className="flex items-center space-x-3 pr-1">
+                  {/* Inline Quantity Selector next to Add to Cart */}
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex items-center bg-[#0D1711] border border-white/20 rounded-full p-1 shrink-0">
                       <button
+                        type="button"
                         onClick={() => handleQtyChange(prod.id, -1)}
-                        className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+                        aria-label="Decrease quantity"
+                        className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer transition-colors"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="text-sm font-bold text-[#E8D85B] w-4 text-center">
+                      <span className="text-sm font-bold text-[#E8D85B] w-8 text-center">
                         {currentQty}
                       </span>
                       <button
+                        type="button"
                         onClick={() => handleQtyChange(prod.id, 1)}
-                        className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+                        aria-label="Increase quantity"
+                        className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                  </div>
 
-                  {/* Dual Action Buttons */}
-                  <div className="grid grid-cols-2 gap-2">
                     <button
+                      type="button"
                       onClick={() => addToCart(variantConfiguredProduct, currentQty)}
-                      className="py-3 px-3 rounded-xl glass-panel border border-white/20 hover:border-[#E8D85B]/50 text-white font-semibold text-xs transition-colors flex items-center justify-center space-x-1.5 cursor-pointer"
+                      className="flex-1 py-3 px-4 rounded-full glass-panel border border-[#E8D85B]/40 hover:bg-[#E8D85B]/15 text-[#F7F3E8] font-bold text-xs tracking-wide transition-colors flex items-center justify-center space-x-2 cursor-pointer"
                     >
                       <ShoppingBag className="w-3.5 h-3.5 text-[#E8D85B]" />
-                      <span>ADD TO CART</span>
-                    </button>
-                    <button
-                      onClick={() => buyNow(variantConfiguredProduct, currentQty)}
-                      className="py-3 px-3 rounded-xl bg-gradient-to-r from-[#E8D85B] via-[#D7A84B] to-[#E8D85B] text-[#0D1711] font-bold text-xs hover:scale-105 transition-transform flex items-center justify-center space-x-1.5 shadow-md shadow-[#E8D85B]/20 cursor-pointer"
-                    >
-                      <span>BUY NOW</span>
+                      <span>
+                        ADD TO CART{activeVariant ? ` • ${activeVariant.label}` : ''}
+                      </span>
                     </button>
                   </div>
 
+                  {/* Full-width Buy Now Pill Button */}
+                  <button
+                    type="button"
+                    onClick={() => buyNow(variantConfiguredProduct, currentQty)}
+                    className="w-full py-3 px-4 rounded-full bg-gradient-to-r from-[#E8D85B] via-[#D7A84B] to-[#E8D85B] text-[#0D1711] font-bold text-xs tracking-wide hover:scale-[1.02] transition-transform flex items-center justify-center space-x-1.5 shadow-md shadow-[#E8D85B]/20 cursor-pointer"
+                  >
+                    <span>BUY NOW • ₹{displayPrice * currentQty}</span>
+                  </button>
                 </div>
               </div>
             );

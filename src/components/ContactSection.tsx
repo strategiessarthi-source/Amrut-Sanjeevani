@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { useCart } from '../context/CartContext';
-import amrutLogo from '../assets/images/Amrut Sanjeevani logo.png';
+import kpLogo from '../assets/images/KP Enterprises - logo.png';
 import { MessageCircle, Phone, Mail, Send, CheckCircle2, MapPin, Clock } from 'lucide-react';
 
 export const ContactSection: React.FC = () => {
@@ -239,20 +239,20 @@ export const Footer: React.FC = () => {
           
           {/* Left Brand Bio */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#E8D85B] to-[#D7A84B] p-[1.5px] overflow-hidden shrink-0 flex items-center justify-center shadow-lg shadow-[#E8D85B]/20">
+            <div className="flex items-center space-x-3.5">
+              <div className="w-14 h-14 rounded-xl bg-[#F7F3E8] border border-[#E8D85B]/45 p-1.5 overflow-hidden shrink-0 flex items-center justify-center shadow-lg shadow-black/25">
                 <img
-                  src={amrutLogo}
-                  alt="Amrut Sanjeevani Logo"
-                  className="w-full h-full object-cover rounded-full bg-[#0D1711]"
+                  src={kpLogo}
+                  alt="KP Enterprises Logo"
+                  className="w-full h-full object-contain"
                 />
               </div>
               <div>
-                <h3 className="text-lg font-bold tracking-[0.2em] text-[#F7F3E8] uppercase leading-none">
-                  AMRUT SANJEEVANI
+                <h3 className="text-xl font-bold text-[#F7F3E8] font-serif-luxury tracking-tight leading-none">
+                  Amrut Sanjeevani
                 </h3>
-                <p className="text-[11px] font-medium tracking-[0.25em] text-[#E8D85B] uppercase leading-none mt-1">
-                  NATURE'S POWERFUL INGREDIENTS
+                <p className="text-xs font-medium tracking-wide text-[#E8D85B]/90 leading-none mt-1.5">
+                  A product of KP Enterprises
                 </p>
               </div>
             </div>
@@ -371,7 +371,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Bar: Copyright and Disclaimer */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-white/60 space-y-4 md:space-y-0">
           <div>
-            © 2026 <strong>Amrut Sanjeevani</strong>. All Rights Reserved. Crafted for mindful living.
+            © 2026 <strong>Amrut Sanjeevani</strong> — A product of KP Enterprises. All Rights Reserved.
           </div>
           <div className="text-center md:text-right text-[11px] text-white/50 max-w-md">
             Amrut Sanjeevani is a natural wellness food product. These statements have not been evaluated by any regulatory medical authority.

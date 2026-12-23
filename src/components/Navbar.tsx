@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import amrutLogo from '../assets/images/Amrut Sanjeevani logo.png';
+import kpLogo from '../assets/images/KP Enterprises - logo.png';
 import { 
   ShoppingBag, 
   Search, 
@@ -133,34 +133,34 @@ export const Navbar: React.FC = () => {
             : 'glass-nav py-4 border-b border-white/10'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand Logo */}
           <button
             onClick={() => {
               setActiveView('home');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center space-x-3.5 group cursor-pointer text-left"
+            className="flex items-center space-x-2.5 sm:space-x-3 group cursor-pointer text-left shrink-0 min-w-0"
           >
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full honey-gradient p-[1.5px] shadow-lg shadow-[#E8D85B]/20 transition-transform group-hover:scale-105 shrink-0 overflow-hidden flex items-center justify-center">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-[#F7F3E8] border border-[#E8D85B]/45 p-1 shadow-lg shadow-black/25 transition-transform group-hover:scale-105 shrink-0 overflow-hidden flex items-center justify-center">
               <img
-                src={amrutLogo}
-                alt="Amrut Sanjeevani Logo"
-                className="w-full h-full object-cover rounded-full bg-[#0D1711]"
+                src={kpLogo}
+                alt="KP Enterprises Logo"
+                className="w-full h-full object-contain"
               />
             </div>
-            <div className="flex flex-col leading-tight">
-              <span className="text-xl sm:text-2xl font-bold tracking-tighter serif-text text-white">
-                AMRUT
+            <div className="flex flex-col leading-tight min-w-0">
+              <span className="text-[13px] sm:text-lg xl:text-xl font-bold tracking-tight serif-text text-[#F7F3E8] whitespace-nowrap leading-none">
+                Amrut Sanjeevani
               </span>
-              <span className="text-[9px] sm:text-[10px] tracking-[0.4em] uppercase opacity-70 text-[#E8D85B]">
-                Sanjeevani
+              <span className="text-[8px] sm:text-[10px] tracking-wide sm:tracking-wider text-[#E8D85B]/85 whitespace-nowrap mt-0.5 sm:mt-1 font-medium leading-none">
+                A product of KP Enterprises
               </span>
             </div>
           </button>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center space-x-8 text-[11px] uppercase tracking-widest font-semibold opacity-85">
+          <nav className="hidden xl:flex items-center space-x-5 text-[11px] uppercase tracking-wider font-semibold opacity-85 whitespace-nowrap">
             <button
               onClick={() => {
                 setActiveView('home');
@@ -233,25 +233,25 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* Right Action Icons & CTAs */}
-          <div className="flex items-center space-x-4 sm:space-x-6">
+          <div className="flex items-center space-x-1.5 sm:space-x-3 xl:space-x-4 shrink-0">
             {/* Search Icon Button */}
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="p-1.5 text-white/80 hover:text-[#E8D85B] transition-colors cursor-pointer"
+              className="p-1.5 text-white/80 hover:text-[#E8D85B] transition-colors cursor-pointer shrink-0"
               title="Search website & ingredients"
             >
-              <Search className="w-5 h-5" />
+              <Search className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
 
             {/* Shopping Cart Trigger */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative p-1.5 text-white/80 hover:text-[#E8D85B] transition-colors cursor-pointer"
+              className="relative p-1.5 text-white/80 hover:text-[#E8D85B] transition-colors cursor-pointer shrink-0"
               title="View Cart"
             >
-              <ShoppingBag className="w-5 h-5" />
+              <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
               {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-[#E8D85B] text-[#0D1711] text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow-md">
+                <span className="absolute -top-1 -right-1 bg-[#E8D85B] text-[#0D1711] text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow-md">
                   {cartCount}
                 </span>
               )}
@@ -260,7 +260,7 @@ export const Navbar: React.FC = () => {
             {/* Order Booking / Callback Button */}
             <button
               onClick={() => setIsBookingOpen(true)}
-              className="hidden sm:inline-flex items-center text-[10px] uppercase tracking-wider font-semibold px-3.5 py-2 rounded-full border border-white/20 text-white/90 hover:border-[#E8D85B] hover:text-[#E8D85B] transition-all cursor-pointer"
+              className="hidden sm:inline-flex items-center text-[10px] uppercase tracking-wider font-semibold px-3 xl:px-3.5 py-2 rounded-full border border-white/20 text-white/90 hover:border-[#E8D85B] hover:text-[#E8D85B] transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
               Book Callback
             </button>
@@ -271,25 +271,26 @@ export const Navbar: React.FC = () => {
                 setActiveView('shop');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="honey-gradient text-[#0D1711] px-5 sm:px-6 py-2.5 rounded-full text-[11px] font-bold tracking-widest uppercase hover:scale-105 transition-transform shadow-lg shadow-[#E8D85B]/20 cursor-pointer flex items-center space-x-1.5"
+              className="honey-gradient text-[#0D1711] px-2.5 sm:px-4 xl:px-5 py-2 sm:py-2.5 rounded-full text-[10px] sm:text-[11px] font-bold tracking-wider uppercase hover:scale-105 transition-transform shadow-lg shadow-[#E8D85B]/20 cursor-pointer flex items-center space-x-1 whitespace-nowrap shrink-0"
             >
-              <span>Order Now</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <span className="sm:hidden">Order</span>
+              <span className="hidden sm:inline">Order Now</span>
+              <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
             </button>
 
-            {/* Mobile Menu Toggle */}
+            {/* Mobile & Tablet Menu Toggle */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-1.5 text-white/80 hover:text-[#E8D85B] transition-colors cursor-pointer"
+              className="xl:hidden p-1.5 text-white/80 hover:text-[#E8D85B] transition-colors cursor-pointer shrink-0"
             >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isMobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation Dropdown */}
+        {/* Mobile & Tablet Navigation Dropdown */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden bg-[#0D1711]/95 backdrop-blur-2xl border-b border-white/10 px-4 pt-3 pb-6 space-y-3 animate-fadeIn">
+          <div className="xl:hidden bg-[#0D1711]/95 backdrop-blur-2xl border-b border-white/10 px-4 pt-3 pb-6 space-y-3 animate-fadeIn">
             <div className="grid grid-cols-2 gap-2 text-sm">
               <button
                 onClick={() => {

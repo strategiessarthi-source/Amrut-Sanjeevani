@@ -37,6 +37,10 @@ export interface Product {
   storageInfo: string;
   variants?: ProductVariant[];
   selectedVariantId?: string;
+  category?: string;
+  baseId?: string;
+  baseName?: string;
+  placeholderLabel?: string;
 }
 
 export interface CartItem {
